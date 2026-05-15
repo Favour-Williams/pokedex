@@ -1,16 +1,22 @@
+import { createInterface, type Interface } from "readline";
 import { commandExit } from "./command_exit.js";
 import { commandHelp } from "./command_help.js";
-import { createInterface, type Interface } from "readline";
+import { commandMap } from "./command_map.js";
+import { commandMapb } from "./command_mapb.js";
+import { PokeAPI } from "./pokeapi.js";
 
 export type CLICommand = {
   name: string;
   description: string;
-callback: (state: State) => void;
+  callback: (state: State) => Promise<void>;
 };
 
 export type State = {
   rl: Interface;
   commands: Record<string, CLICommand>;
+  pokeAPI: PokeAPI;
+  nextLocationsURL: string | null;
+  prevLocationsURL: string | null;
 };
 
 export function getCommands(): Record<string, CLICommand> {
@@ -25,7 +31,16 @@ export function getCommands(): Record<string, CLICommand> {
       description: "Displays a help message",
       callback: commandHelp,
     },
-    // can add more commands here
+    map: {
+      name: "map",
+      description: "Displays the names of the next 20 location areas",
+      callback: commandMap,
+    },
+    mapb: {
+      name: "mapb",
+      description: "Displays the names of the previous 20 location areas",
+      callback: commandMapb,
+    },
   };
 }
 
@@ -41,5 +56,8 @@ export function initState(): State {
   return {
     rl,
     commands,
+    pokeAPI: new PokeAPI(),
+    nextLocationsURL: null,
+    prevLocationsURL: null,
   };
 }
