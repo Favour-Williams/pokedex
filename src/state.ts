@@ -3,12 +3,15 @@ import { commandExit } from "./command_exit.js";
 import { commandHelp } from "./command_help.js";
 import { commandMap } from "./command_map.js";
 import { commandMapb } from "./command_mapb.js";
-import { PokeAPI } from "./pokeapi.js";
+import { commandExplore } from "./command_explore.js";
+import { commandCatch } from "./command_catch.js";
+import { commandInspect } from "./command_inspect.js";
+import { PokeAPI, type Pokemon } from "./pokeapi.js";
 
 export type CLICommand = {
   name: string;
   description: string;
-  callback: (state: State) => Promise<void>;
+  callback: (state: State, ...args: string[]) => Promise<void>;
 };
 
 export type State = {
@@ -17,6 +20,7 @@ export type State = {
   pokeAPI: PokeAPI;
   nextLocationsURL: string | null;
   prevLocationsURL: string | null;
+  pokedex: Record<string, Pokemon>; // Local pokedex mapping tracker
 };
 
 export function getCommands(): Record<string, CLICommand> {
@@ -41,6 +45,22 @@ export function getCommands(): Record<string, CLICommand> {
       description: "Displays the names of the previous 20 location areas",
       callback: commandMapb,
     },
+    explore: {
+      name: "explore",
+      description: "Displays all the Pokémon in a given location area",
+      callback: commandExplore,
+    },
+    catch: {
+      name: "catch",
+      description: "Attempts to catch a Pokémon and save it to your Pokedex",
+      callback: commandCatch,
+    },
+
+    inspect: {
+      name: "inspect",
+      description: "Displays details of a caught Pokémon from your Pokedex",
+      callback: commandInspect,
+    },
   };
 }
 
@@ -51,13 +71,12 @@ export function initState(): State {
     prompt: "Pokedex > ",
   });
 
-  const commands = getCommands();
-
   return {
     rl,
-    commands,
+    commands: getCommands(),
     pokeAPI: new PokeAPI(),
     nextLocationsURL: null,
     prevLocationsURL: null,
+    pokedex: {},
   };
 }
